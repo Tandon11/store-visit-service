@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: store-visit-postgres
+    environment:
+      POSTGRES_DB: store_visits
+      POSTGRES_USER: store_visit_user
+      POSTGRES_PASSWORD: store_visit_pass
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U store_visit_user -d store_visits"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: store-visit-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/store_visits
+      SPRING_DATASOURCE_USERNAME: store_visit_user
+      SPRING_DATASOURCE_PASSWORD: store_visit_pass
+      APP_AUTH_API_KEY: ${APP_AUTH_API_KEY:-dev-api-key-change-me}
+      APP_WORKER_ENABLED: ${APP_WORKER_ENABLED:-true}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
