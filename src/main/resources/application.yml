@@ -8,6 +8,9 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/store_visits}
     username: ${SPRING_DATASOURCE_USERNAME:store_visit_user}
     password: ${SPRING_DATASOURCE_PASSWORD:store_visit_pass}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
 
 app:
   auth:
