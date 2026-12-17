@@ -31,7 +31,6 @@ public class VisitController {
             @RequestHeader("X-API-Key") String key,
             @Valid @RequestBody CreateVisitRequest request) {
 
-        System.out.println(">>> AUTH CHECK: expected=[" + apiKey + "] got=[" + key + "]");
         if (!apiKey.equals(key)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
