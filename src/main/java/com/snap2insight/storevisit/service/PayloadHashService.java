@@ -47,10 +47,17 @@ public class PayloadHashService {
         return sha256Hex(canonical.toString());
     }
 
+    /**
+     * Appends a length-prefixed field ("<len>:<value>;") to the canonical string
+     * to prevent boundary collisions between adjacent field values.
+     */
     private void appendField(StringBuilder sb, String value) {
         sb.append(value.length()).append(':').append(value).append(';');
     }
 
+    /**
+     * Returns the lowercase hex-encoded SHA-256 digest of the given UTF-8 string.
+     */
     private String sha256Hex(String input) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

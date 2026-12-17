@@ -5,13 +5,10 @@ import com.snap2insight.storevisit.dto.CreateVisitRequest;
 import com.snap2insight.storevisit.dto.VisitResponse;
 import com.snap2insight.storevisit.service.VisitService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.UUID;
@@ -20,6 +17,9 @@ import java.util.UUID;
 @RequestMapping("/visits")
 public class VisitController {
 
+    @Value("${app.auth.api-key}")
+    private String apiKey;
+
     private final VisitService visitService;
 
     public VisitController(VisitService visitService) {
@@ -27,7 +27,15 @@ public class VisitController {
     }
 
     @PostMapping
-    public ResponseEntity<VisitResponse> createVisit(@Valid @RequestBody CreateVisitRequest request) {
+    public ResponseEntity<VisitResponse> createVisit(
+            @RequestHeader("X-API-Key") String key,
+            @Valid @RequestBody CreateVisitRequest request) {
+
+        System.out.println(">>> AUTH CHECK: expected=[" + apiKey + "] got=[" + key + "]");
+        if (!apiKey.equals(key)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
         VisitService.CreateVisitResult result = visitService.submitVisit(request);
         if (result.created()) {
             return ResponseEntity
@@ -38,7 +46,13 @@ public class VisitController {
     }
 
     @GetMapping("/{visitId}")
-    public ResponseEntity<VisitResponse> getVisit(@PathVariable UUID visitId) {
+    public ResponseEntity<VisitResponse> getVisit(
+            @RequestHeader("X-API-Key") String key,
+            @PathVariable UUID visitId) {
+
+        if (!apiKey.equals(key)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         return ResponseEntity.ok(visitService.getVisit(visitId));
     }
 }

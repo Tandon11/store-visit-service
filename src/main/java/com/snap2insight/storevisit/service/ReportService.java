@@ -22,6 +22,11 @@ public class ReportService {
         this.reportRepository = reportRepository;
     }
 
+    /**
+     * Validates date range and pagination bounds, then returns per-store, per-UTC-day
+     * aggregates (visit count, photo count, and Q1 "yes" share). Skips the data query
+     * when the requested offset is beyond totalElements.
+     */
     @Transactional(readOnly = true)
     public StoreDailyReportPage getStoreDailyReport(
             LocalDate from,

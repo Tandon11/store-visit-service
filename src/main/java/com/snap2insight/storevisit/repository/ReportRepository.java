@@ -63,8 +63,7 @@ public class ReportRepository {
                 SELECT COUNT(*) FROM (
                     SELECT 1
                     FROM visits
-                    """ + whereClause + """
-                
+                """ + whereClause + """
                     GROUP BY store_id, visit_date
                 ) grouped
                 """;

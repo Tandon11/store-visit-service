@@ -67,6 +67,10 @@ public class VisitRepository {
         return jdbc.update(sql, params) == 1;
     }
 
+    /**
+     * Batch-inserts photo metadata rows for a newly accepted visit (lowercasing sha256).
+     * No-op if the photos list is empty.
+     */
     public void insertPhotos(UUID visitId, List<PhotoDto> photos) {
         if (photos.isEmpty()) {
             return;
@@ -85,6 +89,10 @@ public class VisitRepository {
         jdbc.batchUpdate(sql, batch);
     }
 
+    /**
+     * Batch-inserts answer rows for a newly accepted visit.
+     * No-op if the answers list is empty.
+     */
     public void insertAnswers(UUID visitId, List<AnswerDto> answers) {
         if (answers.isEmpty()) {
             return;
@@ -102,6 +110,10 @@ public class VisitRepository {
         jdbc.batchUpdate(sql, batch);
     }
 
+    /**
+     * Inserts a PENDING job into visit_analysis_jobs in the same transaction as the visit
+     * (Transactional Outbox pattern), ignoring duplicates via ON CONFLICT DO NOTHING.
+     */
     public void enqueueAnalysisJob(UUID visitId) {
         String sql = """
                 INSERT INTO visit_analysis_jobs (visit_id, status)
@@ -111,6 +123,10 @@ public class VisitRepository {
         jdbc.update(sql, Map.of("visitId", visitId));
     }
 
+    /**
+     * Returns the stored canonical payload SHA-256 hash for an existing visit,
+     * used on insert conflict to distinguish idempotent replays (200) from mismatches (409).
+     */
     public Optional<String> findPayloadHashById(UUID visitId) {
         String sql = "SELECT payload_sha256 FROM visits WHERE visit_id = :visitId";
         List<String> results = jdbc.query(
@@ -121,6 +137,10 @@ public class VisitRepository {
         return results.stream().findFirst();
     }
 
+    /**
+     * Loads a visit header along with its photos and answers using three separate queries
+     * (ordered by photo_id and question_id) to avoid join row multiplication.
+     */
     public Optional<VisitResponse> findVisitById(UUID visitId) {
         String visitSql = """
                 SELECT visit_id, store_id, rep_id, captured_at, status, analysis_score, analysed_at
@@ -178,6 +198,10 @@ public class VisitRepository {
         ));
     }
 
+    /**
+     * Claims up to batchSize oldest PENDING analysis jobs using FOR UPDATE OF j SKIP LOCKED
+     * so concurrent workers never double-process and crashed transactions revert to PENDING.
+     */
     public List<PendingAnalysisJob> lockPendingJobs(int batchSize) {
         String sql = """
                 SELECT v.visit_id, v.photo_count, v.q1_answered, v.q1_is_yes
@@ -196,6 +220,10 @@ public class VisitRepository {
         ));
     }
 
+    /**
+     * Records the analysis score/timestamp on visits (status -> ANALYSED) and marks the
+     * corresponding outbox job DONE while incrementing its attempt counter.
+     */
     public void markVisitAnalysed(UUID visitId, double score) {
         String updateVisitSql = """
                 UPDATE visits

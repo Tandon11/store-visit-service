@@ -28,7 +28,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/store_visits
       SPRING_DATASOURCE_USERNAME: store_visit_user
       SPRING_DATASOURCE_PASSWORD: store_visit_pass
-      APP_AUTH_API_KEY: ${APP_AUTH_API_KEY:-dev-api-key-change-me}
+      APP_AUTH_API_KEY: ${APP_AUTH_API_KEY:-dev-api-key}
       APP_WORKER_ENABLED: ${APP_WORKER_ENABLED:-true}
     ports:
       - "8080:8080"

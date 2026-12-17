@@ -1,0 +1,14 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: store-visit-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/store_visits}
+    username: ${SPRING_DATASOURCE_USERNAME:store_visit_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:store_visit_pass}
+
+app:
+  auth:
+    api-key: ${APP_AUTH_API_KEY:dev-api-key}
